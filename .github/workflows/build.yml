@@ -103,6 +103,12 @@ jobs:
       - name: The mDNS advertisement re-registers when it disappears
         run: python3 tests/check_mdns_watchdog.py
 
+      # Bonjour was loaded only as the unversioned libdns_sd.so, which on Debian/Ubuntu exists only
+      # with the -dev package. A host with the normal runtime package ran and was invisible to the
+      # phone. Runs the real helper against a fake ctypes that has only the runtime soname.
+      - name: mDNS works with only the runtime Bonjour package
+        run: python3 tests/check_dnssd_soname.py
+
       # The same outage was detected correctly by status_checks.py and reported to nobody:
       # /api/status answered 200 whatever it found and the script exited 0 whatever it found, so
       # any monitor built on either saw green through a total outage. Drives the real handler and

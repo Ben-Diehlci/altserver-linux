@@ -117,6 +117,7 @@ excluding `AltServerMain.cpp.o` (it owns `main`) and stubbing `make_uuid()`,
 | *(this)* | **Editing a rewriter rebuilds again.** Three of four rewriter rules were not prerequisites of their output and `clean` left the patched trees, so rewriter edits silently did nothing. Plus the clock check no longer reports OK for a comparison it never ran. |
 | *(this)* | **Status history.** Each run is recorded, so the page shows a per-check timeline and "last not-ok 2h ago" instead of only a snapshot. Answers the question the 09-22 outage could not. |
 | *(this)* | **Two audits, 65 findings.** Every status message and the whole README checked against the code. Same disease throughout: a check that cannot tell "could not determine" from "determined no". `check_readme_claims.py` makes the docs executable. |
+| *(this)* | **The runtime Bonjour package is enough.** The helper loads `libdns_sd.so.1` first and falls back to `libdns_sd.so`, so `libavahi-compat-libdnssd1` alone now works and the image ships it instead of the `-dev` package. Guarded by `check_dnssd_soname.py` (4 cases + the two "verify" commands, 5 mutants). |
 
 ### CONFIRMED 2026-09-14: the Apple GSA client-info block is real
 
@@ -1909,6 +1910,9 @@ Consequences, and they are exactly the wrong shape for a headless box:
   ```bash
   python3 -c "from ctypes import CDLL; CDLL('libdns_sd.so'); print('libdns_sd.so OK')"
   ```
+
+  **Resolved 2026-12-14:** the helper now loads `libdns_sd.so.1` first and falls back to
+  `libdns_sd.so`, so the runtime package alone works. Guarded by `tests/check_dnssd_soname.py`.
 
 - `avahi-daemon` must be installed AND running for the compat layer to work.
 - For the container plan (item 7): the image needs `python3` **and** the compat dev package. A

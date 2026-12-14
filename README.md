@@ -881,7 +881,7 @@ flag to i386/i686, so ARM builds work unmodified.
 
 ## The guard suite
 
-Eleven checks under [`tests/`](tests/) run on every push, wired into
+Twelve checks under [`tests/`](tests/) run on every push, wired into
 `.github/workflows/build.yml`. Each one exists because the bug it guards **shipped silently** -
 the build stayed green, the stack deployed, and the failure showed up days later as an app that
 would not open. They are the reason this repo can be changed with any confidence.
@@ -900,6 +900,7 @@ for t in tests/check_*.py; do echo "== $t"; python3 "$t" || break; done
 | `check_redaction` | The install log printed the anisette identity in full, over plain HTTP |
 | `check_ascii_punctuation` | Typographic characters reached the served page as raw bytes, `\u` escapes and HTML entities |
 | `check_mdns_watchdog` | The advertisement was registered once and trusted forever; avahi restarted and it never came back |
+| `check_dnssd_soname` | Bonjour was loaded only as `libdns_sd.so`, so a host with just the runtime package was invisible to the phone |
 | `check_status_signals` | `/api/status` answered `200` and the script exited `0` through a three-day total outage |
 | `check_rewriter_deps` | Editing a source rewriter regenerated nothing, and the build reported success with the old patch |
 | `check_observability` | Nothing ran the checks, nothing consumed them, and a dead log read as a quiet server |
